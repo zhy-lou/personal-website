@@ -1,0 +1,966 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>个人主页 · Personal Homepage</title>
+<link rel="icon" href="cat.ico" type="image/x-icon">
+<style>
+@font-face {
+  font-family: 'ZCOOL KuaiLe';
+  font-style: normal; font-weight: 400;
+  src: url('ZCOOLKuaiLe.ttf') format('truetype');
+  font-display: swap;
+}
+
+:root {
+  --font-color: #333;
+  --glass: rgba(255,255,255,0.45);
+  --glass-hover: rgba(255,255,255,0.65);
+  --glass-border: rgba(255,255,255,0.5);
+  --glass-shadow: 0 4px 24px rgba(0,0,0,0.06);
+  --glass-shadow-hover: 0 12px 40px rgba(0,0,0,0.12);
+  --red: #e74c3c;
+  --orange: #f39c12;
+  --yellow: #f1c40f;
+  --green: #2ecc71;
+  --blue: #3498db;
+  --text: #333;
+  --text-light: #777;
+  --text-lighter: #aaa;
+  --radius: 16px;
+  --radius-lg: 20px;
+  --radius-xl: 24px;
+  --transition: 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+  --transition-smooth: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+* { margin:0; padding:0; box-sizing:border-box; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: 'ZCOOL KuaiLe', 'PingFang SC', 'Microsoft YaHei', cursive, sans-serif;
+  color: var(--font-color);
+  -webkit-font-smoothing: antialiased;
+  background: #888;
+  background-image: var(--cover-image);
+  background-size: cover;
+  background-position: center top;
+  background-attachment: fixed;
+  min-height: 100vh;
+}
+
+/* ==================== HERO ==================== */
+.hero {
+  position: relative;
+  width: 100%;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 60px 20px 40px;
+}
+
+.hero-content { text-align: center; z-index: 2; }
+
+/* Avatar with bubbles */
+.avatar-bubble-container {
+  position: relative;
+  display: inline-block;
+}
+
+.avatar-wrap {
+  position: relative;
+  cursor: pointer; transition: var(--transition); z-index: 10;
+}
+
+.avatar-wrap:hover { transform: scale(1.06); }
+
+.avatar-img, .avatar-placeholder {
+  width: 150px; height: 150px;
+  border-radius: 50%;
+  border: 5px solid rgba(255,255,255,0.8);
+  box-shadow: 0 8px 32px rgba(0,0,0,0.15);
+  object-fit: cover;
+}
+
+.avatar-placeholder {
+  background: rgba(255,255,255,0.3);
+  backdrop-filter: blur(10px);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 68px; color: #555;
+}
+
+/* Orbit bubbles */
+.orbit-bubble {
+  position: absolute;
+  width: 85px; height: 85px;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.45);
+  backdrop-filter: blur(14px);
+  border: 3px solid rgba(255,255,255,0.6);
+  cursor: pointer;
+  transition: all 0.6s cubic-bezier(0.34,1.56,0.64,1);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 30px;
+  z-index: 50;
+  opacity: 0;
+  transform: scale(0);
+  pointer-events: none;
+  overflow: hidden;
+  box-shadow: 0 10px 40px rgba(0,0,0,0.12);
+}
+
+.orbit-bubble img {
+  width: 100%; height: 100%;
+  object-fit: cover; border-radius: 50%;
+}
+
+.orbit-bubble .add-icon { font-size: 26px; color: #999; }
+
+.bubbles-active .orbit-bubble { opacity: 1; transform: scale(1); pointer-events: auto; }
+
+/* 6 bubbles spread across the screen */
+.orbit-bubble:nth-child(1) { top: 8%; left: 1%; }
+.orbit-bubble:nth-child(2) { top: 5%; right: 1%; }
+.orbit-bubble:nth-child(3) { top: 40%; right: 0.5%; }
+.orbit-bubble:nth-child(4) { bottom: 10%; right: 1%; }
+.orbit-bubble:nth-child(5) { bottom: 6%; left: 1%; }
+.orbit-bubble:nth-child(6) { top: 42%; left: 0.5%; }
+
+.avatar-bubble-container.bubbles-active .orbit-bubble:nth-child(1) { transition-delay: 0s; }
+.avatar-bubble-container.bubbles-active .orbit-bubble:nth-child(2) { transition-delay: 0.07s; }
+.avatar-bubble-container.bubbles-active .orbit-bubble:nth-child(3) { transition-delay: 0.14s; }
+.avatar-bubble-container.bubbles-active .orbit-bubble:nth-child(4) { transition-delay: 0.21s; }
+.avatar-bubble-container.bubbles-active .orbit-bubble:nth-child(5) { transition-delay: 0.14s; }
+.avatar-bubble-container.bubbles-active .orbit-bubble:nth-child(6) { transition-delay: 0.07s; }
+
+.orbit-bubble:hover {
+  transform: scale(1.2) !important;
+  border-color: #fff;
+  box-shadow: 0 16px 48px rgba(0,0,0,0.22);
+  z-index: 60;
+}
+
+@media (max-width: 600px) {
+  .orbit-bubble { width: 60px; height: 60px; font-size: 22px; }
+  .orbit-bubble:nth-child(1) { top: 5%; left: 0.5%; }
+  .orbit-bubble:nth-child(2) { top: 3%; right: 0.5%; }
+  .orbit-bubble:nth-child(3) { top: 38%; right: 0.5%; }
+  .orbit-bubble:nth-child(4) { bottom: 8%; right: 0.5%; }
+  .orbit-bubble:nth-child(5) { bottom: 5%; left: 0.5%; }
+  .orbit-bubble:nth-child(6) { top: 40%; left: 0.5%; }
+}
+
+/* Hero text */
+.hero-name {
+  font-size: 32px; font-weight: 800; margin-top: 20px;
+  letter-spacing: 1px; color: var(--font-color);
+  text-shadow: 0 1px 3px rgba(255,255,255,0.3);
+}
+
+.hero-bio {
+  font-size: 16px; margin-top: 4px; opacity: 0.7; color: var(--font-color);
+}
+
+/* Scroll hint */
+.scroll-hint {
+  position: absolute; bottom: 30px; left: 50%; transform: translateX(-50%);
+  font-size: 28px; color: rgba(255,255,255,0.6);
+  animation: bounce 2s infinite; cursor: pointer; z-index: 2;
+}
+@keyframes bounce {
+  0%, 20%, 50%, 80%, 100% { transform: translateX(-50%) translateY(0); }
+  40% { transform: translateX(-50%) translateY(-10px); }
+  60% { transform: translateX(-50%) translateY(-5px); }
+}
+
+/* ==================== CONTENT PANEL ==================== */
+.content-panel {
+  position: relative; z-index: 10;
+  background: var(--glass);
+  backdrop-filter: blur(30px); -webkit-backdrop-filter: blur(30px);
+  border-top: 1px solid var(--glass-border);
+  border-radius: 30px 30px 0 0;
+  box-shadow: 0 -8px 40px rgba(0,0,0,0.08);
+  min-height: 60vh; padding: 40px 5vw 60px;
+}
+
+.info-section {
+  max-width: 680px; margin: 0 auto;
+  display: flex; flex-direction: column; gap: 20px;
+}
+
+/* Glass card base */
+.glass-card {
+  background: rgba(255,255,255,0.28); backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255,255,255,0.4); border-radius: var(--radius-lg);
+  box-shadow: 0 2px 12px rgba(0,0,0,0.04); transition: var(--transition);
+  overflow: hidden;
+}
+
+.glass-card:hover {
+  background: rgba(255,255,255,0.42);
+  box-shadow: var(--glass-shadow-hover); transform: scale(1.02);
+}
+
+/* Info card */
+.info-card { padding: 30px 32px; }
+
+.info-card-header {
+  display: flex; align-items: center; gap: 16px;
+  margin-bottom: 28px; padding-bottom: 20px;
+  border-bottom: 1px solid rgba(0,0,0,0.06);
+}
+
+.info-card-avatar {
+  width: 72px; height: 72px; border-radius: 50%;
+  border: 4px solid rgba(255,255,255,0.7);
+  object-fit: cover; flex-shrink: 0;
+  box-shadow: 0 4px 16px rgba(0,0,0,0.1); cursor: pointer;
+  transition: var(--transition);
+}
+
+.info-card-avatar:hover { transform: scale(1.1); }
+
+.info-card-avatar-pl {
+  width: 72px; height: 72px; border-radius: 50%;
+  border: 4px solid rgba(255,255,255,0.7);
+  background: rgba(255,255,255,0.3);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 36px; flex-shrink: 0;
+  box-shadow: 0 4px 16px rgba(0,0,0,0.1); cursor: pointer;
+  transition: var(--transition);
+}
+
+.info-card-avatar-pl:hover { transform: scale(1.1); }
+
+.info-card-title { min-width: 0; }
+.info-card-name {
+  font-size: 22px; font-weight: 700; color: var(--font-color);
+}
+.info-card-tagline {
+  font-size: 13px; color: var(--text-lighter); margin-top: 2px;
+}
+
+/* Info rows */
+.info-rows { display: flex; flex-direction: column; gap: 6px; }
+
+.info-row {
+  display: flex; align-items: center; gap: 14px;
+  padding: 14px 18px;
+  border-radius: 14px;
+  transition: var(--transition-smooth);
+  background: rgba(255,255,255,0.15);
+}
+
+.info-row:hover {
+  background: rgba(255,255,255,0.35);
+  transform: scale(1.02);
+}
+
+.info-row-icon {
+  font-size: 24px; width: 40px; height: 40px;
+  border-radius: 12px;
+  background: rgba(255,255,255,0.35);
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+}
+
+.info-row-content { min-width: 0; }
+.info-row-label {
+  font-size: 11px; font-weight: 600; color: var(--text-lighter);
+  text-transform: uppercase; letter-spacing: 1px;
+}
+.info-row-value {
+  font-size: 16px; font-weight: 600; color: var(--font-color);
+  margin-top: 1px; word-break: break-word;
+}
+.info-row-value.muted { color: var(--text-lighter); font-weight: 400; font-size: 14px; }
+
+/* Bio card */
+.bio-card { padding: 24px 28px; }
+
+.bio-card h3 {
+  font-size: 15px; font-weight: 700; color: #555;
+  margin-bottom: 12px; display: flex; align-items: center; gap: 8px;
+}
+
+.bio-card .bio-text {
+  font-size: 15px; line-height: 2; color: var(--font-color);
+  white-space: pre-wrap; word-break: break-word;
+}
+
+.bio-card .bio-text.muted { color: var(--text-lighter); text-align: center; padding: 20px 0; }
+
+/* Edit button */
+.edit-btn-row {
+  display: flex; justify-content: center; margin-top: 4px;
+}
+
+/* ==================== BUTTONS ==================== */
+.btn { padding: 10px 22px; border: none; border-radius: 24px; cursor: pointer; font-size: 14px; font-weight: 600; transition: var(--transition); display: inline-flex; align-items: center; gap: 6px; font-family: inherit; }
+.btn:active { transform: scale(0.95); }
+.btn-primary { background: #666; color: #fff; box-shadow: 0 4px 16px rgba(0,0,0,0.15); }
+.btn-primary:hover { transform: scale(1.06); box-shadow: 0 8px 24px rgba(0,0,0,0.25); }
+.btn-secondary { background: rgba(0,0,0,0.06); color: #555; }
+.btn-secondary:hover { background: rgba(0,0,0,0.1); transform: scale(1.05); }
+.btn-sm { padding: 6px 14px; font-size: 12px; border-radius: 18px; }
+
+/* ==================== MODALS ==================== */
+.modal-overlay {
+  position: fixed; inset: 0; background: rgba(0,0,0,0.3);
+  z-index: 500; display: flex; align-items: center; justify-content: center;
+  animation: fadeIn 0.2s ease;
+  backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+}
+.modal {
+  background: rgba(255,255,255,0.65); backdrop-filter: blur(30px);
+  border: 1px solid rgba(255,255,255,0.35); border-radius: var(--radius-xl);
+  padding: 28px; width: 90vw; max-width: 480px;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.15);
+  animation: popIn 0.4s cubic-bezier(0.34,1.56,0.64,1);
+  max-height: 90vh; overflow-y: auto;
+}
+@keyframes popIn { from { opacity:0; transform:scale(0.8); } to { opacity:1; transform:scale(1); } }
+@keyframes fadeIn { from { opacity:0; } to { opacity:1; } }
+
+.modal h3 { font-size: 18px; margin-bottom: 18px; color: #555; text-align: center; }
+.modal label { font-size: 12px; font-weight: 600; color: var(--text-light); display: block; margin-bottom: 4px; margin-top: 10px; }
+.modal input, .modal select, .modal textarea {
+  width: 100%; border: 2px solid rgba(0,0,0,0.08); border-radius: 14px;
+  padding: 11px 16px; font-size: 15px; font-family: inherit;
+  background: rgba(255,255,255,0.35); transition: var(--transition-smooth);
+  color: var(--font-color);
+}
+.modal textarea { resize: vertical; min-height: 80px; line-height: 1.6; }
+.modal input:focus, .modal textarea:focus { outline: none; border-color: #999; box-shadow: 0 0 0 4px rgba(0,0,0,0.04); }
+.modal-actions { display: flex; gap: 10px; margin-top: 20px; justify-content: flex-end; }
+.upload-row { display: flex; gap: 8px; align-items: center; margin-bottom: 8px; }
+.upload-btn { padding: 8px 16px; background: rgba(235,235,235,0.6); color: #555; border: 2px dashed #bbb; border-radius: 20px; cursor: pointer; font-size: 12px; font-weight: 600; transition: var(--transition); display: flex; align-items: center; gap: 5px; white-space: nowrap; font-family: inherit; }
+.upload-btn:hover { background: rgba(220,220,220,0.8); border-color: #888; transform: scale(1.04); }
+.upload-preview { width: 44px; height: 44px; border-radius: 10px; object-fit: cover; border: 2px solid #ddd; flex-shrink: 0; }
+.upload-preview.placeholder { display: flex; align-items: center; justify-content: center; font-size: 20px; background: rgba(247,247,247,0.6); }
+.upload-info { font-size: 10px; color: var(--text-lighter); margin-top: -2px; margin-bottom: 8px; }
+.color-picker-row { display: flex; align-items: center; gap: 10px; }
+.color-picker-row input[type="color"] { width: 44px; height: 36px; border-radius: 8px; border: 2px solid rgba(0,0,0,0.1); cursor: pointer; padding: 2px; }
+.color-picker-row span { font-size: 13px; color: var(--text-light); }
+
+/* Bubble image modal */
+.bubble-image-modal { max-width: 320px !important; text-align: center; }
+
+/* TOAST */
+.toast {
+  position: fixed; bottom: 48px; left: 50%; transform: translateX(-50%);
+  background: rgba(80,80,80,0.9); backdrop-filter: blur(20px);
+  color: #fff; padding: 12px 28px; border-radius: 26px;
+  font-size: 14px; font-weight: 600; z-index: 999;
+  box-shadow: 0 8px 30px rgba(0,0,0,0.2);
+  animation: toastUp 0.4s cubic-bezier(0.34,1.56,0.64,1);
+  border: 1px solid rgba(255,255,255,0.2);
+}
+@keyframes toastUp { from { opacity:0; transform:translateX(-50%) translateY(20px) scale(0.9); } to { opacity:1; transform:translateX(-50%) translateY(0) scale(1); } }
+
+/* ==================== RESPONSIVE ==================== */
+@media (max-width: 860px) {
+  .hero { min-height: 70vh; padding: 40px 20px; }
+  .hero-name { font-size: 24px; }
+  .content-panel { padding: 24px 14px 40px; }
+  .info-card { padding: 22px 20px; }
+  .info-card-header { gap: 12px; margin-bottom: 20px; padding-bottom: 16px; }
+  .info-card-name { font-size: 18px; }
+}
+
+@media (max-width: 500px) {
+  .hero { min-height: 60vh; padding: 30px 14px; }
+  .avatar-img, .avatar-placeholder { width: 100px; height: 100px; font-size: 44px; }
+  .hero-name { font-size: 20px; }
+  .orbit-bubble { width: 38px; height: 38px; font-size: 16px; }
+  .content-panel { padding: 16px 10px 30px; border-radius: 20px 20px 0 0; }
+  .info-card { padding: 18px 16px; }
+  .info-row { padding: 10px 14px; gap: 10px; }
+  .info-row-icon { width: 32px; height: 32px; font-size: 18px; border-radius: 10px; }
+  .info-row-value { font-size: 14px; }
+}
+</style>
+</head>
+<body>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-content">
+    <div class="avatar-bubble-container" id="avatarBubbleContainer">
+      <div class="avatar-wrap" id="avatarWrap" onclick="toggleBubbles()">
+        <img class="avatar-img" id="avatarImg" style="display:none;" alt="avatar">
+        <div class="avatar-placeholder" id="avatarPlaceholder">🍵</div>
+      </div>
+      <div class="orbit-bubble"><span class="add-icon">+</span></div>
+      <div class="orbit-bubble"><span class="add-icon">+</span></div>
+      <div class="orbit-bubble"><span class="add-icon">+</span></div>
+      <div class="orbit-bubble"><span class="add-icon">+</span></div>
+      <div class="orbit-bubble"><span class="add-icon">+</span></div>
+      <div class="orbit-bubble"><span class="add-icon">+</span></div>
+    </div>
+    <div class="hero-name" id="profileName">我的个人主页</div>
+    <div class="hero-bio" id="profileBio">✨ 欢迎来到我的小天地 ✨</div>
+  </div>
+  <div class="scroll-hint" onclick="document.querySelector('.content-panel').scrollIntoView({behavior:'smooth'})">⌄</div>
+</div>
+
+<!-- CONTENT PANEL -->
+<div class="content-panel">
+  <div class="info-section">
+    <!-- Personal Info Card -->
+    <div class="glass-card info-card">
+      <div class="info-card-header">
+        <img class="info-card-avatar" id="infoAvatarImg" style="display:none;" alt="avatar" onclick="openProfileModal()">
+        <div class="info-card-avatar-pl" id="infoAvatarPl" onclick="openProfileModal()">🍵</div>
+        <div class="info-card-title">
+          <div class="info-card-name" id="infoCardName">我的个人主页</div>
+          <div class="info-card-tagline" id="infoCardTagline">✨ 欢迎来到我的小天地 ✨</div>
+        </div>
+      </div>
+
+      <div class="info-rows">
+        <div class="info-row">
+          <div class="info-row-icon">👤</div>
+          <div class="info-row-content">
+            <div class="info-row-label">姓名</div>
+            <div class="info-row-value" id="infoName">未设置</div>
+          </div>
+        </div>
+
+        <div class="info-row">
+          <div class="info-row-icon">🎓</div>
+          <div class="info-row-content">
+            <div class="info-row-label">学号</div>
+            <div class="info-row-value" id="infoStudentId">未设置</div>
+          </div>
+        </div>
+
+        <div class="info-row">
+          <div class="info-row-icon">🏫</div>
+          <div class="info-row-content">
+            <div class="info-row-label">班级</div>
+            <div class="info-row-value" id="infoClassName">未设置</div>
+          </div>
+        </div>
+
+        <div class="info-row">
+          <div class="info-row-icon">📚</div>
+          <div class="info-row-content">
+            <div class="info-row-label">专业</div>
+            <div class="info-row-value" id="infoMajor">未设置</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bio Card -->
+    <div class="glass-card bio-card">
+      <h3>💬 个人简介</h3>
+      <div class="bio-text" id="infoBio">点击右下角 ✎ 按钮编辑个人资料，填写你的个人简介吧～</div>
+    </div>
+
+    <!-- Edit Button -->
+    <div class="edit-btn-row">
+      <button class="btn btn-primary" onclick="openProfileModal()">✎ 编辑个人资料</button>
+    </div>
+  </div>
+</div>
+
+<!-- PROFILE MODAL -->
+<div class="modal-overlay" id="profileModal" style="display:none;">
+  <div class="modal">
+    <h3>✎ 编辑个人主页</h3>
+
+    <label>👤 姓名</label>
+    <input type="text" id="editName" placeholder="你的名字...">
+
+    <label>🎓 学号</label>
+    <input type="text" id="editStudentId" placeholder="你的学号...">
+
+    <label>🏫 班级</label>
+    <input type="text" id="editClassName" placeholder="例如：计算机科学2101班...">
+
+    <label>📚 专业</label>
+    <input type="text" id="editMajor" placeholder="例如：计算机科学与技术...">
+
+    <label>💬 个人简介</label>
+    <textarea id="editBio" placeholder="介绍一下你自己..."></textarea>
+
+    <label>🎨 字体颜色</label>
+    <div class="color-picker-row">
+      <input type="color" id="editFontColor" value="#333333">
+      <span>选择你喜欢的字体颜色</span>
+    </div>
+
+    <label>🖼️ 头像图片</label>
+    <div class="upload-row">
+      <img class="upload-preview" id="avatarPreview" style="display:none;" alt="">
+      <div class="upload-preview placeholder" id="avatarPreviewPl">🍵</div>
+      <button class="upload-btn" onclick="document.getElementById('avatarFileInput').click()">📁 选择文件</button>
+      <input type="file" id="avatarFileInput" accept="image/*" style="display:none;" onchange="handleAvatarFile(this)">
+    </div>
+    <input type="url" id="editAvatar" placeholder="或输入图片URL...">
+
+    <label>🌄 背景图</label>
+    <div class="upload-row">
+      <img class="upload-preview" id="coverPreview" style="display:none;" alt="">
+      <div class="upload-preview placeholder" id="coverPreviewPl">🖼️</div>
+      <button class="upload-btn" onclick="document.getElementById('coverFileInput').click()">📁 选择文件</button>
+      <input type="file" id="coverFileInput" accept="image/*" style="display:none;" onchange="handleCoverFile(this)">
+    </div>
+    <input type="url" id="editCover" placeholder="或输入图片URL...">
+    <div class="upload-info">背景图保持原始清晰度</div>
+
+    <div class="modal-actions">
+      <button class="btn btn-secondary" onclick="closeProfileModal()">取消</button>
+      <button class="btn btn-primary" onclick="saveProfile()">💾 保存</button>
+    </div>
+  </div>
+</div>
+
+<!-- BUBBLE IMAGE MODAL -->
+<div class="modal-overlay" id="bubbleImageModal" style="display:none;">
+  <div class="modal bubble-image-modal">
+    <h3>🫧 设置气泡</h3>
+    <div class="upload-row">
+      <img class="upload-preview" id="bubblePreview" style="display:none;" alt="">
+      <div class="upload-preview placeholder" id="bubblePreviewPl">🫧</div>
+      <button class="upload-btn" onclick="document.getElementById('bubbleFileInput').click()">📁 选择图片</button>
+      <input type="file" id="bubbleFileInput" accept="image/*" style="display:none;" onchange="handleBubbleFile(this)">
+    </div>
+    <label style="margin-top:10px;">📐 气泡大小: <b id="bubbleSizeLabel">85</b>px</label>
+    <input type="range" id="bubbleSizeSlider" min="50" max="200" value="85" oninput="document.getElementById('bubbleSizeLabel').textContent=this.value" style="width:100%;">
+    <p><button class="btn btn-sm" style="background:rgba(231,76,60,0.1);color:var(--red);" onclick="clearBubbleImage()">🗑 清除此气泡</button></p>
+    <div class="modal-actions">
+      <button class="btn btn-secondary" onclick="closeBubbleModal()">取消</button>
+      <button class="btn btn-primary" onclick="saveBubbleImage()">💾 保存</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ==================== STORAGE ====================
+const PROFILE_KEY = 'personal_site_profile';
+
+function getProfile() {
+  try { return JSON.parse(localStorage.getItem(PROFILE_KEY) || '{}'); }
+  catch { return {}; }
+}
+
+function setProfile(d) {
+  localStorage.setItem(PROFILE_KEY, JSON.stringify(d));
+}
+
+// ==================== BACKGROUND & FONT COLOR ====================
+function applyBackground() {
+  const p = getProfile();
+  document.body.style.setProperty('--cover-image', p.cover ? `url(${p.cover})` : 'none');
+}
+
+function applyFontColor() {
+  document.documentElement.style.setProperty('--font-color', (getProfile().fontColor || '#333333'));
+}
+
+// ==================== BUBBLE TOGGLE ====================
+let bubblesExpanded = false;
+
+function toggleBubbles() {
+  bubblesExpanded = !bubblesExpanded;
+  const container = document.getElementById('avatarBubbleContainer');
+  if (bubblesExpanded) {
+    container.classList.add('bubbles-active');
+  } else {
+    container.classList.remove('bubbles-active');
+  }
+}
+
+// Close bubbles when clicking outside
+document.addEventListener('click', function(e) {
+  if (!bubblesExpanded) return;
+  const container = document.getElementById('avatarBubbleContainer');
+  if (!container) return;
+  if (!container.contains(e.target)) {
+    bubblesExpanded = false;
+    container.classList.remove('bubbles-active');
+  }
+});
+
+// Right-click on avatar to edit profile
+document.addEventListener('DOMContentLoaded', function() {
+  const avatarWrap = document.getElementById('avatarWrap');
+  if (avatarWrap) {
+    avatarWrap.addEventListener('contextmenu', function(e) {
+      e.preventDefault();
+      openProfileModal();
+    });
+  }
+});
+
+// ==================== BUBBLE DRAG ====================
+let dragBubble = null, dragStartX = 0, dragStartY = 0, dragOrigLeft = 0, dragOrigTop = 0, dragMoved = false;
+
+document.addEventListener('mousedown', function(e) {
+  const bubble = e.target.closest('.orbit-bubble');
+  if (!bubble || !bubblesExpanded) return;
+  dragBubble = bubble;
+  dragStartX = e.clientX; dragStartY = e.clientY;
+  dragOrigLeft = bubble.offsetLeft; dragOrigTop = bubble.offsetTop;
+  dragMoved = false;
+  bubble.style.transition = 'none';
+  bubble.style.zIndex = '60';
+  bubble.style.cursor = 'grabbing';
+  e.preventDefault();
+  e.stopPropagation();
+});
+
+document.addEventListener('mousemove', function(e) {
+  if (!dragBubble) return;
+  const dx = e.clientX - dragStartX, dy = e.clientY - dragStartY;
+  if (Math.abs(dx) > 3 || Math.abs(dy) > 3) dragMoved = true;
+  if (dragMoved) {
+    dragBubble.style.left = (dragOrigLeft + dx) + 'px';
+    dragBubble.style.top = (dragOrigTop + dy) + 'px';
+  }
+});
+
+document.addEventListener('mouseup', function(e) {
+  if (!dragBubble) return;
+  dragBubble.style.transition = '';
+  dragBubble.style.cursor = '';
+  dragBubble.style.zIndex = '';
+  if (dragMoved) {
+    const idx = Array.from(document.querySelectorAll('.orbit-bubble')).indexOf(dragBubble);
+    saveBubblePosition(idx, dragBubble.style.left, dragBubble.style.top);
+  } else {
+    const idx = Array.from(document.querySelectorAll('.orbit-bubble')).indexOf(dragBubble);
+    openBubbleImage(idx);
+  }
+  dragBubble = null;
+  dragMoved = false;
+});
+
+function saveBubblePosition(idx, left, top) {
+  const p = getProfile();
+  if (!p.bubblePositions) p.bubblePositions = {};
+  if (!p.bubblePositions[idx]) p.bubblePositions[idx] = {};
+  p.bubblePositions[idx].left = left;
+  p.bubblePositions[idx].top = top;
+  setProfile(p);
+}
+
+function applyBubblePositions() {
+  const p = getProfile();
+  const positions = p.bubblePositions || {};
+  document.querySelectorAll('.orbit-bubble').forEach((b, i) => {
+    if (positions[i] && positions[i].left) {
+      b.style.left = positions[i].left;
+      b.style.top = positions[i].top;
+    }
+  });
+}
+
+function applyBubbleSizes() {
+  const p = getProfile();
+  const sizes = p.bubbleSizes || {};
+  document.querySelectorAll('.orbit-bubble').forEach((b, i) => {
+    if (sizes[i]) {
+      b.style.width = sizes[i] + 'px';
+      b.style.height = sizes[i] + 'px';
+    }
+  });
+}
+
+// ==================== BUBBLE IMAGES ====================
+function renderBubbles() {
+  const p = getProfile(), imgs = p.bubbleImages || [];
+  document.querySelectorAll('.orbit-bubble').forEach((b, i) => {
+    if (imgs[i]) {
+      b.innerHTML = `<img src="${imgs[i]}" alt="">`;
+      b.title = '拖拽移动 · 点击换图';
+    } else {
+      b.innerHTML = '<span class="add-icon">+</span>';
+      b.title = '拖拽移动 · 点击添加图片';
+    }
+  });
+  applyBubblePositions();
+  applyBubbleSizes();
+}
+
+let editingBubbleIdx = -1, pendingBubbleData = null;
+
+function openBubbleImage(idx) {
+  editingBubbleIdx = idx; pendingBubbleData = null;
+  const p = getProfile();
+  const imgs = p.bubbleImages || [];
+  const sizes = p.bubbleSizes || {};
+  const prev = document.getElementById('bubblePreview'), pl = document.getElementById('bubblePreviewPl');
+  if (imgs[idx]) {
+    prev.src = imgs[idx]; prev.style.display = 'block'; pl.style.display = 'none';
+  } else {
+    prev.style.display = 'none'; pl.style.display = 'flex';
+  }
+  document.getElementById('bubbleFileInput').value = '';
+  document.getElementById('bubbleSizeSlider').value = sizes[idx] || 85;
+  document.getElementById('bubbleSizeLabel').textContent = sizes[idx] || 85;
+  document.getElementById('bubbleImageModal').style.display = 'flex';
+}
+
+function closeBubbleModal() {
+  document.getElementById('bubbleImageModal').style.display = 'none';
+}
+
+function handleBubbleFile(input) {
+  const file = input.files[0]; if (!file) return;
+  if (file.size > 2 * 1024 * 1024) { showToast('图片不能超过2MB'); return; }
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    compressImage(e.target.result, 200, 200, 0.85, function(dataUrl) {
+      pendingBubbleData = dataUrl;
+      document.getElementById('bubblePreview').src = dataUrl;
+      document.getElementById('bubblePreview').style.display = 'block';
+      document.getElementById('bubblePreviewPl').style.display = 'none';
+    });
+  };
+  reader.readAsDataURL(file);
+}
+
+function clearBubbleImage() {
+  pendingBubbleData = '__clear__';
+  document.getElementById('bubblePreview').style.display = 'none';
+  document.getElementById('bubblePreviewPl').style.display = 'flex';
+}
+
+function saveBubbleImage() {
+  const p = getProfile();
+  const imgs = p.bubbleImages || [];
+  const sizes = p.bubbleSizes || {};
+
+  if (pendingBubbleData === '__clear__') {
+    imgs[editingBubbleIdx] = null;
+    delete sizes[editingBubbleIdx];
+  } else if (pendingBubbleData) {
+    imgs[editingBubbleIdx] = pendingBubbleData;
+  }
+
+  const newSize = parseInt(document.getElementById('bubbleSizeSlider').value);
+  sizes[editingBubbleIdx] = newSize;
+
+  const bubble = document.querySelectorAll('.orbit-bubble')[editingBubbleIdx];
+  if (bubble) {
+    bubble.style.width = newSize + 'px';
+    bubble.style.height = newSize + 'px';
+  }
+
+  p.bubbleImages = imgs; p.bubbleSizes = sizes;
+  setProfile(p); renderBubbles(); closeBubbleModal(); showToast('气泡已更新 🫧');
+}
+
+// ==================== PROFILE ====================
+function applyProfile() {
+  const p = getProfile();
+  const name = p.name || '我的个人主页';
+  const bio = p.bio || '✨ 欢迎来到我的小天地 ✨';
+
+  // Hero
+  document.getElementById('profileName').textContent = name;
+  document.getElementById('profileBio').textContent = bio;
+
+  // Avatar
+  const avImg = document.getElementById('avatarImg'), avPl = document.getElementById('avatarPlaceholder');
+  if (p.avatar) {
+    avImg.src = p.avatar; avImg.style.display = 'block'; avPl.style.display = 'none';
+  } else {
+    avImg.style.display = 'none'; avPl.style.display = 'flex';
+  }
+
+  // Info card header
+  document.getElementById('infoCardName').textContent = name;
+  document.getElementById('infoCardTagline').textContent = bio;
+  const iaImg = document.getElementById('infoAvatarImg'), iaPl = document.getElementById('infoAvatarPl');
+  if (p.avatar) {
+    iaImg.src = p.avatar; iaImg.style.display = 'block'; iaPl.style.display = 'none';
+  } else {
+    iaImg.style.display = 'none'; iaPl.style.display = 'flex';
+  }
+
+  // Info rows
+  document.getElementById('infoName').textContent = p.name || '未设置';
+  document.getElementById('infoName').classList.toggle('muted', !p.name);
+  document.getElementById('infoStudentId').textContent = p.studentId || '未设置';
+  document.getElementById('infoStudentId').classList.toggle('muted', !p.studentId);
+  document.getElementById('infoClassName').textContent = p.className || '未设置';
+  document.getElementById('infoClassName').classList.toggle('muted', !p.className);
+  document.getElementById('infoMajor').textContent = p.major || '未设置';
+  document.getElementById('infoMajor').classList.toggle('muted', !p.major);
+
+  // Bio
+  const bioEl = document.getElementById('infoBio');
+  if (p.bio) {
+    bioEl.textContent = p.bio;
+    bioEl.classList.remove('muted');
+  } else {
+    bioEl.textContent = '点击下方 ✎ 按钮编辑个人资料，填写你的个人简介吧～';
+    bioEl.classList.add('muted');
+  }
+
+  applyBackground();
+  applyFontColor();
+  renderBubbles();
+}
+
+let pendingAvatarData = null, pendingCoverData = null;
+
+function openProfileModal() {
+  const p = getProfile();
+  document.getElementById('editName').value = p.name || '';
+  document.getElementById('editStudentId').value = p.studentId || '';
+  document.getElementById('editClassName').value = p.className || '';
+  document.getElementById('editMajor').value = p.major || '';
+  document.getElementById('editBio').value = p.bio || '';
+  document.getElementById('editFontColor').value = p.fontColor || '#333333';
+  document.getElementById('editAvatar').value = (p.avatar && p.avatar.startsWith('http')) ? p.avatar : '';
+  document.getElementById('editCover').value = (p.cover && p.cover.startsWith('http')) ? p.cover : '';
+
+  pendingAvatarData = null; pendingCoverData = null;
+
+  const avP = document.getElementById('avatarPreview'), avPl = document.getElementById('avatarPreviewPl');
+  if (p.avatar && (p.avatar.startsWith('data:') || p.avatar.startsWith('http'))) {
+    avP.src = p.avatar; avP.style.display = 'block'; avPl.style.display = 'none';
+    if (p.avatar.startsWith('data:')) pendingAvatarData = p.avatar;
+  } else {
+    avP.style.display = 'none'; avPl.style.display = 'flex';
+  }
+
+  const cvP = document.getElementById('coverPreview'), cvPl = document.getElementById('coverPreviewPl');
+  if (p.cover && (p.cover.startsWith('data:') || p.cover.startsWith('http'))) {
+    cvP.src = p.cover; cvP.style.display = 'block'; cvPl.style.display = 'none';
+    if (p.cover.startsWith('data:')) pendingCoverData = p.cover;
+  } else {
+    cvP.style.display = 'none'; cvPl.style.display = 'flex';
+  }
+
+  document.getElementById('avatarFileInput').value = '';
+  document.getElementById('coverFileInput').value = '';
+  document.getElementById('profileModal').style.display = 'flex';
+}
+
+function closeProfileModal() {
+  document.getElementById('profileModal').style.display = 'none';
+}
+
+function handleAvatarFile(input) {
+  const file = input.files[0]; if (!file) return;
+  if (file.size > 5 * 1024 * 1024) { showToast('头像不能超过5MB'); return; }
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    compressImage(e.target.result, 200, 200, 0.85, function(d) {
+      pendingAvatarData = d;
+      document.getElementById('avatarPreview').src = d;
+      document.getElementById('avatarPreview').style.display = 'block';
+      document.getElementById('avatarPreviewPl').style.display = 'none';
+      document.getElementById('editAvatar').value = '';
+    });
+  };
+  reader.readAsDataURL(file);
+}
+
+function handleCoverFile(input) {
+  const file = input.files[0]; if (!file) return;
+  if (file.size > 15 * 1024 * 1024) { showToast('背景图不能超过15MB'); return; }
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    compressImage(e.target.result, 2560, 1600, 0.92, function(d) {
+      pendingCoverData = d;
+      document.getElementById('coverPreview').src = d;
+      document.getElementById('coverPreview').style.display = 'block';
+      document.getElementById('coverPreviewPl').style.display = 'none';
+      document.getElementById('editCover').value = '';
+    });
+  };
+  reader.readAsDataURL(file);
+}
+
+function compressImage(dataUrl, maxW, maxH, quality, callback) {
+  const img = new Image();
+  img.onload = function() {
+    let w = img.width, h = img.height;
+    if (w > maxW) { h *= (maxW / w); w = maxW; }
+    if (h > maxH) { w *= (maxH / h); h = maxH; }
+    const c = document.createElement('canvas');
+    c.width = w; c.height = h;
+    c.getContext('2d').drawImage(img, 0, 0, w, h);
+    callback(c.toDataURL('image/jpeg', quality));
+  };
+  img.src = dataUrl;
+}
+
+function saveProfile() {
+  const p = getProfile();
+  p.name = document.getElementById('editName').value.trim();
+  p.studentId = document.getElementById('editStudentId').value.trim();
+  p.className = document.getElementById('editClassName').value.trim();
+  p.major = document.getElementById('editMajor').value.trim();
+  p.bio = document.getElementById('editBio').value.trim();
+  p.fontColor = document.getElementById('editFontColor').value;
+
+  if (pendingAvatarData) {
+    p.avatar = pendingAvatarData;
+  } else {
+    const u = document.getElementById('editAvatar').value.trim();
+    p.avatar = u || '';
+  }
+
+  if (pendingCoverData) {
+    p.cover = pendingCoverData;
+  } else {
+    const u = document.getElementById('editCover').value.trim();
+    p.cover = u || '';
+  }
+
+  if (JSON.stringify(p).length > 4.5 * 1024 * 1024) {
+    showToast('⚠️ 图片文件太大');
+    return;
+  }
+
+  setProfile(p);
+  applyProfile();
+  closeProfileModal();
+  showToast('个人资料已保存 ✨');
+}
+
+// ==================== UTILS ====================
+function showToast(msg) {
+  const o = document.querySelector('.toast');
+  if (o) o.remove();
+  const t = document.createElement('div');
+  t.className = 'toast';
+  t.textContent = msg;
+  document.body.appendChild(t);
+  setTimeout(() => {
+    t.style.opacity = '0';
+    t.style.transition = 'opacity 0.3s';
+    setTimeout(() => t.remove(), 300);
+  }, 2000);
+}
+
+// Close modals on overlay click
+document.addEventListener('click', function(e) {
+  if (e.target.id === 'profileModal') closeProfileModal();
+  if (e.target.id === 'bubbleImageModal') closeBubbleModal();
+});
+
+// ==================== INIT ====================
+function init() {
+  applyProfile();
+}
+
+init();
+</script>
+</body>
+</html>
